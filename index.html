@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HTC Tracker">
+<meta name="theme-color" content="#1F4E79">
 <title>HTC / HC Tender Tracker – All Divisional Offices</title>
 <style>
   :root {
@@ -302,6 +307,7 @@ function loadNotes(){try{return Object.assign({},JSON.parse(localStorage.getItem
 function saveNotes(){try{localStorage.setItem('htc_notes_v3',JSON.stringify(notes));}catch(e){}}
 let notes=loadNotes(); let currentFilter='all'; let searchTerm='';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmtDate(d){const m=String(d||'').trim().match(/^(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})$/);if(!m)return d;let y=m[3];if(y.length===2)y='20'+y;return m[1].padStart(2,'0')+'.'+m[2].padStart(2,'0')+'.'+y;}
 function parseDate(s){
   if(!s) return null; s=String(s).trim();
   let m=s.match(/(\d{1,2})[.\/\- ](\d{1,2})[.\/\- ](\d{2,4})/); if(!m) return null;
@@ -385,16 +391,14 @@ function renderList(){ if(currentFilter==='bg'){renderBGList();return;}
     if(currentFilter!=='expiring6'&&r.division!==lastDiv){lastDiv=r.division; const n=filtered.filter(x=>x.division===r.division).length;
       html+='<div class="do-heading">'+esc(r.division.toUpperCase())+(r.division==='Jharkhand Region'?'':' DIVISIONAL OFFICE')+' <span>· '+n+' contract(s)</span></div>';}
     const note=(r.noteKeys||[r.noteKey]).map(k=>notes[k]).find(v=>v)||'';
-    const preview=(r.remarks||r.tenderStatus||r.rprmStatus||r.additional||'');
+    const validity=(r.contractStart&&r.contractEnd)?fmtDate(r.contractStart)+' to '+fmtDate(r.contractEnd):(r.contractEnd?'up to '+fmtDate(r.contractEnd):(r.contractStart?'from '+fmtDate(r.contractStart):''));
     html+='<div class="card '+alertClass(r)+'" onclick="openDetail('+r.id+')">'
       +'<div class="card-header"><div class="depot-name">'+esc(r.to)+'</div><div>'+typeBadge(r)+'</div></div>'
       +'<div class="meta"><strong>'+esc(r.division)+'</strong>'+(r.district?' · '+esc(r.district):'')+(r.from?' · '+esc(r.from)+' → '+esc(r.to):'')+'</div>'
       +(r.contractor?'<div class="meta">'+esc(r.contractor)+'</div>':'')
       +'<div class="meta" style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">'+alertBadge(r)
       +(note.trim()?'<span class="badge" style="background:#E8DAEF;color:#6C3483;">📝 Notes</span>':'')
-      +(r.contractEnd?'<span>End: '+esc(r.contractEnd)+'</span>':'')
-      +'<span class="badge source">'+(r.sourceCount>1?r.sourceCount+' sources clubbed':esc(r.source))+'</span></div>'
-      +(preview?'<div class="status-preview">'+esc(preview.substring(0,160))+(preview.length>160?'…':'')+'</div>':'')
+      +(validity?'<span>Validity: '+esc(validity)+'</span>':'')+'</div>'
       +'</div>';
   });
   list.innerHTML=html;
